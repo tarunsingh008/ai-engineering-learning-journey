@@ -21,6 +21,14 @@ python -m pip install -r requirements.txt
 
 In each new terminal, run the `cd` and `$env:Path` lines again. The `$env:Path` line does the same job as `Activate.ps1`, but also works where PowerShell scripts are disabled.
 
+In Command Prompt (the prompt doesn't start with `PS`), run this instead of the `$env:Path` line:
+
+```bat
+%USERPROFILE%\.venvs\talk-to-pdf\Scripts\activate.bat
+```
+
+If you see `No module named 'numpy'`, this step was skipped.
+
 The virtual environment lives outside the project so that OneDrive doesn't sync it.
 
 ## Set up Ollama (needed for step 6)
