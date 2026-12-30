@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+
+# The index contains the text of your PDFs, and can be rebuilt any time.
+talk-to-pdf/index/
+
+# This repo is public: only the sample PDF is shared, never your own documents.
+*.pdf
+!talk-to-pdf/data/sample_handbook.pdf
