@@ -2,6 +2,8 @@
 
 > **In one line:** ask the same question in several different ways, search with each one, and combine what you find.
 
+**Code:** [step7_multi_query.py](../../talk-to-pdf/step7_multi_query.py) | **Results:** [all approaches compared](../../talk-to-pdf/results/README.md)
+
 ## The problem
 
 Vector search compares the *wording and meaning* of one question with your chunks. If the question uses unusual words, the right chunk can end up low in the list.
@@ -46,11 +48,14 @@ Two things to notice:
 ## The prompt
 
 ```text
-Rewrite this question in 3 different ways to help search a document.
-Keep the meaning the same. Write one per line, with no numbering.
+Write 3 search questions that mean the same as the question below.
+Use different words each time, including formal words an official document might use.
+Every line must be a question ending with "?". Do not answer. No numbering, no introduction.
 
 Question: {question}
 ```
+
+Our first prompt only said "rewrite this question in 3 different ways". The small LLM sometimes wrote statements, or added "Here are three versions:". The stricter rules help, and the code also throws away any line that isn't a question.
 
 ## The logic
 
@@ -78,7 +83,23 @@ Always keep the original question in the list. If the LLM writes bad versions, y
 - One extra LLM call, plus one search per version. The searches are fast; the LLM call is the slow part.
 - **More chunks go to the LLM.** In our example, 4 searches x 3 chunks gave 6 different chunks. Our whole PDF has only 8! More chunks mean more noise and a longer prompt.
 
-Multi-query has no good way to say which of those 6 chunks matter most. **RAG-Fusion**, the next topic, solves exactly that.
+Multi-query has no good way to say which of those 6 chunks matter most. **RAG-Fusion**, the next topic, is designed for exactly that.
+
+## Does it work? A test on a bigger PDF
+
+We asked 22 questions about an 80-page PDF, with and without multi-query:
+
+| | Normal search | Multi-query |
+|---|---|---|
+| Right text found (of 20) | 7 | 8 |
+| Right answers (of 22), over 3 runs | 7 | 9-10 |
+| Time per question | 7 s | 17 s |
+
+It helped a little: 3 answers got better (one of them only in 2 of 3 runs), but 2 got worse.
+
+The reason is a good lesson. People ask about a "password", but this PDF calls it a **"memorized secret"**. Multi-query can only fix that if the LLM thinks of the document's word, and our small LLM rarely did. Different wording isn't enough; it has to be the **right** wording.
+
+See the [full results](../../talk-to-pdf/results/README.md) for every question.
 
 ## Check yourself
 
