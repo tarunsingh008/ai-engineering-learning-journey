@@ -107,14 +107,31 @@ Run these from the `talk-to-pdf` folder:
 | 4. Store | `python step4_store.py` | How many vectors were saved? |
 | 5. Retrieve | `python step5_retrieve.py` | Is the right chunk at #1? |
 | 6. Generate | `python step6_generate.py` | Is the answer supported by the chunks? |
+| 7. Multi-query | `python step7_multi_query.py` | Do the new versions find different pages? |
 
-Add `--debug` to step 6 to see the exact prompt the LLM receives.
+Add `--debug` to step 6 to see the exact prompt the LLM receives. Add `--compare` to step 7 to see the normal answer and the multi-query answer together.
 
 Embedding and generation both run on your computer. Each model is downloaded once.
 
+## Results
+
+Every approach answers the same 22 questions: see the [comparison](./talk-to-pdf/results/README.md).
+
+| Approach | Right text found | Right answers |
+|---|---|---|
+| Normal search (steps 1-6) | 7 of 20 | 7 of 22 |
+| [Multi-query](./docs/query-translation/1-multi-query.md) (step 7) | 8 of 20 | 9-10 of 22 |
+
+To run the test yourself: `python evaluate.py normal` or `python evaluate.py multi-query`.
+
+## The PDFs
+
+- `NIST.SP.800-63b.pdf`: the main PDF, used for all results. [NIST SP 800-63B, Digital Identity Guidelines](https://doi.org/10.6028/NIST.SP.800-63b) by the US National Institute of Standards and Technology, not subject to copyright in the United States. NIST replaced it with a newer version in August 2025, so use it here for learning, not as security advice.
+- `sample_handbook.pdf`: a 3-page made-up handbook, used in the first examples.
+
 ## Use your own PDF
 
-Put it in `talk-to-pdf/data/` and run `python step4_store.py` again. Git ignores every PDF except the fictional sample, so your documents are not published. Scanned PDFs contain images instead of text and need OCR first.
+Put it in `talk-to-pdf/data/` and run `python step4_store.py` again. Git ignores every PDF except the two above, so your documents are not published. Scanned PDFs contain images instead of text and need OCR first.
 
 ## Experiments
 
@@ -128,8 +145,9 @@ Put it in `talk-to-pdf/data/` and run `python step4_store.py` again. Git ignores
 - [x] Indexing: load, chunk, embed, store
 - [x] Retrieval: cosine similarity, top-K
 - [x] Generation: prompt + local LLM, "I don't know" when the answer isn't there
-- [ ] Query translation: multi-query, RAG-Fusion
-- [ ] Evaluation: measure how often the right chunk is found
+- [x] Evaluation: the same questions for every approach
+- [x] Query translation: multi-query
+- [ ] Query translation: RAG-Fusion, decomposition, IR-CoT, step-back, HyDE
 
 ## Tests
 
