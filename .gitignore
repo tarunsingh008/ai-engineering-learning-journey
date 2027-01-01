@@ -6,6 +6,7 @@ __pycache__/
 # The index contains the text of your PDFs, and can be rebuilt any time.
 talk-to-pdf/index/
 
-# This repo is public: only the sample PDF is shared, never your own documents.
+# This repo is public: only PDFs that may be shared are included, never your own documents.
 *.pdf
 !talk-to-pdf/data/sample_handbook.pdf
+!talk-to-pdf/data/NIST.SP.800-63b.pdf
