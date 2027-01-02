@@ -7,6 +7,7 @@ from step2_chunk import split_text
 from step4_store import VectorStore
 from step6_generate import build_messages
 from step7_multi_query import clean_versions, merge, multi_query_retrieve
+from step8_rag_fusion import fusion_retrieve, reciprocal_rank_fusion
 
 
 def test_chunks_respect_size_keep_whole_words_and_lose_nothing():
@@ -91,3 +92,39 @@ def test_unusable_llm_reply_falls_back_to_the_original_question(monkeypatch):
 
     assert [question for question, _ in searches] == ["How much leave?"]
     assert chunks[0]["text"] == "Leave is 24 days."
+
+
+def ranked(*texts):
+    return [{"text": text, "source": "a.pdf", "page": 1, "score": 0.5} for text in texts]
+
+
+def test_fusion_adds_points_from_every_list():
+    fused = reciprocal_rank_fusion([ranked("a"), ranked("b", "c", "a"), ranked("b", "a")])
+
+    best = fused[0]
+    assert best["text"] == "a"
+    assert best["rrf"] == pytest.approx(1 / 61 + 1 / 63 + 1 / 62)
+    assert best["ranks"] == [1, 3, 2]
+
+
+def test_fusion_prefers_agreement_over_one_first_place():
+    fused = reciprocal_rank_fusion(
+        [ranked("star", "x", "steady"), ranked("p", "q", "steady"), ranked("r", "s", "steady")]
+    )
+
+    assert fused[0]["text"] == "steady"
+
+
+def test_fusion_looks_deeper_than_the_chunks_it_returns(monkeypatch):
+    monkeypatch.setattr("step7_multi_query.make_versions", lambda question: ["version"])
+    vectors = {"question": [1, 0], "version": [0, 1]}
+    monkeypatch.setattr(
+        "step8_rag_fusion.embed", lambda texts: np.array([vectors[t] for t in texts], np.float32)
+    )
+    # "both" is 2nd in each search, so a top-1 search would never see it.
+    store = VectorStore(np.array([[1, 0], [0, 1], [1, 1]], np.float32), ranked("x", "y", "both"))
+
+    chunks, questions = fusion_retrieve("question", store, k=1, depth=2)
+
+    assert questions == ["question", "version"]
+    assert [chunk["text"] for chunk in chunks] == ["both"]

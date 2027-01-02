@@ -5,6 +5,7 @@ Whether the ANSWER is right still needs a human: compare it with the expected an
 
 Try it:  python evaluate.py normal
     or:  python evaluate.py multi-query
+    or:  python evaluate.py rag-fusion
 """
 
 import json
@@ -14,6 +15,7 @@ from pathlib import Path
 
 import step6_generate
 import step7_multi_query
+import step8_rag_fusion
 from step1_load import DATA_DIR, load_pdf
 from step2_chunk import chunk_pages
 from step3_embed import embed
@@ -28,6 +30,7 @@ RESULTS_DIR = HERE / "results"
 APPROACHES = {
     "normal": step6_generate.answer,
     "multi-query": lambda question, store: step7_multi_query.answer(question, store)[:2],
+    "rag-fusion": lambda question, store: step8_rag_fusion.answer(question, store)[:2],
 }
 
 
