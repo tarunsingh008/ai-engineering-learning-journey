@@ -108,8 +108,9 @@ Run these from the `talk-to-pdf` folder:
 | 5. Retrieve | `python step5_retrieve.py` | Is the right chunk at #1? |
 | 6. Generate | `python step6_generate.py` | Is the answer supported by the chunks? |
 | 7. Multi-query | `python step7_multi_query.py` | Do the new versions find different pages? |
+| 8. RAG-Fusion | `python step8_rag_fusion.py` | Which searches agree on the best chunks? |
 
-Add `--debug` to step 6 to see the exact prompt the LLM receives. Add `--compare` to step 7 to see the normal answer and the multi-query answer together.
+Add `--debug` to step 6 to see the exact prompt the LLM receives. Add `--compare` to step 7 or 8 to see its answer next to the earlier approaches.
 
 Embedding and generation both run on your computer. Each model is downloaded once.
 
@@ -121,8 +122,9 @@ Every approach answers the same 22 questions: see the [comparison](./talk-to-pdf
 |---|---|---|
 | Normal search (steps 1-6) | 7 of 20 | 7 of 22 |
 | [Multi-query](./docs/query-translation/1-multi-query.md) (step 7) | 8 of 20 | 9-10 of 22 |
+| [RAG-Fusion](./docs/query-translation/2-rag-fusion.md) (step 8) | 6 of 20 | 8 of 22 |
 
-To run the test yourself: `python evaluate.py normal` or `python evaluate.py multi-query`.
+To run the test yourself: `python evaluate.py normal`, and the same with `multi-query` or `rag-fusion`.
 
 ## The PDFs
 
@@ -146,8 +148,8 @@ Put it in `talk-to-pdf/data/` and run `python step4_store.py` again. Git ignores
 - [x] Retrieval: cosine similarity, top-K
 - [x] Generation: prompt + local LLM, "I don't know" when the answer isn't there
 - [x] Evaluation: the same questions for every approach
-- [x] Query translation: multi-query
-- [ ] Query translation: RAG-Fusion, decomposition, IR-CoT, step-back, HyDE
+- [x] Query translation: multi-query, RAG-Fusion
+- [ ] Query translation: decomposition, IR-CoT, step-back, HyDE
 
 ## Tests
 

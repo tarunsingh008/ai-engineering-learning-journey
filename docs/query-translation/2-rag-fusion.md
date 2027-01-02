@@ -2,6 +2,8 @@
 
 > **In one line:** multi-query, plus a fair way to merge the results so the best chunks rise to the top.
 
+**Code:** [step8_rag_fusion.py](../../talk-to-pdf/step8_rag_fusion.py) | **Results:** [all approaches compared](../../talk-to-pdf/results/README.md)
+
 Read **Multi-Query** first. This builds directly on it.
 
 ## The problem
@@ -77,6 +79,8 @@ best = sorted(scores, key=scores.get, reverse=True)[:k]
 
 That is the whole algorithm.
 
+Our code takes the **top 10** from each search and keeps the **best 3** after fusion. Looking deeper matters: a chunk that is 5th in every list can only win if we look at least 5 deep.
+
 ## When to use it
 
 | Good for | Not so good for |
@@ -86,8 +90,28 @@ That is the whole algorithm.
 
 **Cost:** the same as multi-query (one extra LLM call). The fusion itself is just a little maths and takes almost no time.
 
-**Main risk:** the RAG-Fusion paper found that some answers strayed off topic when the generated questions weren't relevant enough to the original one.
+**Main risk:** the RAG-Fusion paper found that some answers strayed off topic when the generated questions weren't relevant enough to the original one. We saw the same thing, as the next section shows.
 
+## Does it work? A test on a bigger PDF
+
+The same 22 questions about an 80-page PDF, 3 runs each:
+
+| | Normal search | Multi-query | RAG-Fusion |
+|---|---|---|---|
+| Right text found (of 20) | 7 | 8 | 6 |
+| Right answers (of 22) | 7 | 9-10 | 8 |
+| Chunks sent to the LLM | 3 | 7-8 | 3 |
+| Time per question | 7 s | 17 s | 17 s |
+
+**Fusion didn't help here.** Take "Can we ask for a pet's name as a security question?":
+
+- Normal search puts the right chunk **1st**.
+- Our small LLM wrote versions such as "Is it permissible to utilize a pet's name as a biometric identifier...?". They find chunks about biometrics.
+- Those chunks appear in more lists, so they collect more points. The right chunk drops to **4th**, and we keep only 3.
+
+In the handbook example above, the versions were good, so agreement pointed to the right chunk. Here they were weak, so agreement pointed to the wrong ones. **Fusion is only as good as the questions you give it.**
+
+See the [full results](../../talk-to-pdf/results/README.md) for every question.
 ## Check yourself
 
 1. A chunk is 1st in one list and missing from three. Another is 3rd in all four. Which wins?
