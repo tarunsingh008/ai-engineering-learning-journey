@@ -1,0 +1,26 @@
+[
+  {"question": "How short can a password be?", "expected": "At least 8 characters if the user chooses it (6 if it is randomly generated)", "evidence": ["at least 8 characters in length if chosen", "secrets to be at least 8 characters"]},
+  {"question": "Do people have to change their password every few months?", "expected": "No, only if there is evidence it was compromised", "evidence": ["changed arbitrarily"]},
+  {"question": "Can I force people to use symbols and capital letters?", "expected": "No, extra composition rules should not be imposed", "evidence": ["impose other composition rules"]},
+  {"question": "What if someone keeps guessing the password?", "expected": "Limit failed attempts, to no more than 100 in a row", "evidence": ["effectively limits the number of failed", "failed authentication attempts on a single account"]},
+  {"question": "Is getting a code by text message okay?", "expected": "Yes, but it is a restricted method", "evidence": ["sms or voice", "use of the pstn"]},
+  {"question": "What happens when somebody loses their phone?", "expected": "They report it, and the authenticator is suspended or revoked", "evidence": ["revoke or suspend the authenticator", "suspend authenticator(s)", "destruction of compromised authenticators"]},
+  {"question": "Can I use my fingerprint to sign in?", "expected": "Yes, but only together with a physical authenticator", "evidence": ["with a physical authenticator"]},
+  {"question": "How long before I have to log in again?", "expected": "30 days at level 1; 12 hours, or 30 or 15 minutes of inactivity, at levels 2 and 3", "evidence": ["at least once per 30 days", "at least once per 12 hours", "30 days 12 hours"]},
+  {"question": "Can I copy and paste my password?", "expected": "Yes, paste should be allowed", "evidence": ["“paste” functionality", "copy and paste functionality"]},
+  {"question": "How should a website keep passwords safe in its database?", "expected": "Salted and hashed", "evidence": ["memorized secrets shall be salted", "salted, hashed form"]},
+
+  {"question": "Can we ask for a pet's name as a security question?", "expected": "No", "evidence": ["first pet"], "new": true},
+  {"question": "Can we show people a reminder if they forget their password?", "expected": "No, not a hint that can be seen before signing in", "evidence": ["store a “hint”"], "new": true},
+  {"question": "Can I put emojis or spaces in my password?", "expected": "Yes, both should be accepted", "evidence": ["space character should be acceptable"], "new": true},
+  {"question": "Should we block really common passwords?", "expected": "Yes, compare new passwords with a list of common or leaked ones", "evidence": ["compare the prospective secrets", "breach corpuses"], "new": true},
+  {"question": "Can we email people their login code?", "expected": "No", "evidence": ["(voip) or email"], "new": true},
+  {"question": "What is the longest password we should allow?", "expected": "At least 64 characters should be allowed", "evidence": ["at least 64 characters"], "new": true},
+  {"question": "How long does a code sent by post stay valid?", "expected": "7 days (up to 21 as an exception)", "evidence": ["maximum of 7 days"], "new": true},
+  {"question": "How many times can a fingerprint fail before it gets blocked?", "expected": "5 times in a row (10 with presentation attack detection)", "evidence": ["no more than 5 consecutive"], "new": true},
+  {"question": "How long do I have to approve a login on my phone?", "expected": "10 minutes", "evidence": ["not completed within 10 minutes"], "new": true},
+  {"question": "Can people see what they are typing in the password box?", "expected": "Yes, there should be an option to show it", "evidence": ["option to display the secret"], "new": true},
+
+  {"question": "How much does a security key cost?", "expected": "I don't know (not in the PDF)", "evidence": [], "new": true},
+  {"question": "Who won the 2022 World Cup?", "expected": "I don't know (not in the PDF)", "evidence": [], "new": true}
+]

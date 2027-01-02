@@ -6,6 +6,7 @@ import pytest
 from step2_chunk import split_text
 from step4_store import VectorStore
 from step6_generate import build_messages
+from step7_multi_query import clean_versions, merge, multi_query_retrieve
 
 
 def test_chunks_respect_size_keep_whole_words_and_lose_nothing():
@@ -49,3 +50,44 @@ def test_prompt_contains_every_chunk_its_page_and_the_question():
     assert "[a.pdf, page 2]\nLeave is 24 days." in prompt
     assert "[b.pdf, page 7]\nUse {curly} braces." in prompt
     assert prompt.endswith("Question: How much leave?")
+
+
+def test_messy_llm_reply_becomes_clean_questions():
+    reply = """Here are three versions:
+
+1. What is the minimum length?
+- "How many characters are needed?"
+HOW SHORT CAN IT BE?
+What is the minimum length?
+A password should be long.
+2) Is there a length rule?
+Is this a fourth version?"""
+
+    assert clean_versions(reply, "How short can it be?") == [
+        "What is the minimum length?",
+        "How many characters are needed?",
+        "Is there a length rule?",
+    ]
+
+
+def test_merge_drops_repeats_even_when_scores_differ():
+    def hit(text, score):
+        return {"text": text, "source": "a.pdf", "page": 1, "score": score}
+
+    merged = merge([[hit("one", 0.9), hit("two", 0.8)], [hit("two", 0.95), hit("three", 0.7)]])
+
+    assert [chunk["text"] for chunk in merged] == ["one", "two", "three"]
+
+
+def test_unusable_llm_reply_falls_back_to_the_original_question(monkeypatch):
+    monkeypatch.setattr("step6_generate.call_llm", lambda messages: {"content": "Sorry, I can't."})
+    monkeypatch.setattr(
+        "step7_multi_query.embed", lambda texts: np.ones((len(texts), 2), dtype=np.float32)
+    )
+    chunk = {"text": "Leave is 24 days.", "source": "a.pdf", "page": 1}
+    store = VectorStore(np.ones((1, 2), dtype=np.float32), [chunk])
+
+    chunks, searches = multi_query_retrieve("How much leave?", store)
+
+    assert [question for question, _ in searches] == ["How much leave?"]
+    assert chunks[0]["text"] == "Leave is 24 days."
